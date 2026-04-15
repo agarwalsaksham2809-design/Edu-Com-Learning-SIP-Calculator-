@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIP Calculator | EduComLearning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --edu-blue: #1a365d;
+            --edu-gold: #d4af37;
+        }
+        body { background-color: #f8fafc; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .branded-header { background: linear-gradient(135deg, #1a365d 0%, #2a4365 100%); }
+        .calculate-btn { background-color: #d4af37; transition: all 0.3s ease; }
+        .calculate-btn:hover { background-color: #b8962e; transform: translateY(-1px); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-gray-100">
+        <div class="branded-header p-6 text-center text-white">
+            <h1 class="text-2xl font-bold tracking-tight">EduComLearning</h1>
+            <p class="text-sm opacity-80">Wealth & Education Planning Tool</p>
+        </div>
+
+        <div class="p-6 space-y-5">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Monthly Investment (₹)</label>
+                <input type="number" id="monthly" placeholder="e.g. 5000" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Duration (Years)</label>
+                <input type="number" id="years" placeholder="e.g. 10" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1">Expected Return (% p.a.)</label>
+                <input type="number" id="rate" placeholder="e.g. 12" 
+                    class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+
+            <button onclick="calculateSIP()" class="calculate-btn w-full text-white font-bold py-4 rounded-lg shadow-lg">
+                CALCULATE
+            </button>
+
+            <div id="results" class="hidden mt-6 pt-6 border-t border-gray-100 space-y-3">
+                <div class="flex justify-between items-center text-gray-600">
+                    <span>Invested Amount:</span>
+                    <span id="resInvested" class="font-bold text-gray-900">₹0</span>
+                </div>
+                <div class="flex justify-between items-center text-gray-600">
+                    <span>Profit (Wealth Gained):</span>
+                    <span id="resProfit" class="font-bold text-green-600">₹0</span>
+                </div>
+                <div class="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
+                    <span class="font-bold text-blue-900">Total Value:</span>
+                    <span id="resTotal" class="font-extrabold text-blue-900 text-xl">₹0</span>
+                </div>
+                
+                <button onclick="shareOnWhatsApp()" class="w-full mt-4 flex items-center justify-center gap-2 text-green-600 font-semibold text-sm">
+                    <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+                    Share Result via WhatsApp
+                </button>
+            </div>
+        </div>
+
+        <div class="bg-gray-50 p-4 text-center text-xs text-gray-400">
+            © 2026 EduComLearning | Educational Purpose Only
+        </div>
+    </div>
+
+    <script>
+        function calculateSIP() {
+            const P = parseFloat(document.getElementById('monthly').value);
+            const years = parseFloat(document.getElementById('years').value);
+            const annualRate = parseFloat(document.getElementById('rate').value);
+
+            if (!P || !years || !annualRate) {
+                alert("Please fill all fields");
+                return;
+            }
+
+            const i = annualRate / 12 / 100;
+            const n = years * 12;
+
+            // SIP Formula: FV = P × [((1 + i)^n - 1) / i] × (1 + i)
+            const totalAmount = P * ((Math.pow(1 + i, n) - 1) / i) * (1 + i);
+            const investedAmount = P * n;
+            const profit = totalAmount - investedAmount;
+
+            document.getElementById('resInvested').innerText = "₹" + Math.round(investedAmount).toLocaleString('en-IN');
+            document.getElementById('resProfit').innerText = "₹" + Math.round(profit).toLocaleString('en-IN');
+            document.getElementById('resTotal').innerText = "₹" + Math.round(totalAmount).toLocaleString('en-IN');
+            
+            document.getElementById('results').classList.remove('hidden');
+        }
+
+        function shareOnWhatsApp() {
+            const invested = document.getElementById('resInvested').innerText;
+            const profit = document.getElementById('resProfit').innerText;
+            const total = document.getElementById('resTotal').innerText;
+            
+            const text = `*🎓 EduComLearning SIP Result*\n\n✅ *Invested Amount:* ${invested}\n💰 *Profit:* ${profit}\n🚀 *Total Value:* ${total}\n\n_Plan your future with EduComLearning!_`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
